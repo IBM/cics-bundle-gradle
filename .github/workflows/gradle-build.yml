@@ -1,5 +1,13 @@
 name: Build
-on: [ push, pull_request ]
+on:
+  push:
+    branches:
+      - main
+      - '[0-9]*.x'    # Matches 1.x, 2.x, 3.x, 10.x, etc.
+  pull_request:
+    branches:
+      - main
+      - '[0-9]*.x'
 jobs:
 
   build:
