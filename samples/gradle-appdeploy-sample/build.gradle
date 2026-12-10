@@ -1,6 +1,6 @@
 plugins {
     id 'war'
-    id 'com.ibm.cics.appdeploy' version '1.0.14-SNAPSHOT'
+    id 'com.ibm.cics.appdeploy' version '1.0.14'
 }
 
 group = 'com.ibm.cics'
