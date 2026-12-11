@@ -47,7 +47,7 @@ cicsAppDeploy {
     // Option 1: inline Liberty application XML
     applicationXml = '''
         <server>
-          <application id="demo-war-upload" location="demo-war-upload-0.0.1.war" type="war">
+          <application id="demo-war-upload" location="demo-war-upload.war" type="war">
             <context-root>/demo-war-upload</context-root>
             <classloader delegation="parentLast"/>
           </application>
