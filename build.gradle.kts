@@ -158,6 +158,17 @@ dependencies {
     testRuntimeOnly("org.junit.vintage:junit-vintage-engine")
 }
 
+// The Kotlin Gradle plugin (via kotlin-dsl) pins Bouncy Castle 1.80 in this internal configuration, which is only
+// used by its optional PGP helper tasks. Override it to a patched version. Remove once kotlin-dsl brings in KGP 2.4+.
+configurations.matching { it.name == "kotlinBouncyCastleConfiguration" }.configureEach {
+    resolutionStrategy.eachDependency {
+        if (requested.group == "org.bouncycastle") {
+            useVersion("1.84")
+            because("Avoid vulnerable Bouncy Castle 1.80 pinned by the Kotlin Gradle plugin")
+        }
+    }
+}
+
 tasks.named<Test>("test") {
     useJUnitPlatform()
     
