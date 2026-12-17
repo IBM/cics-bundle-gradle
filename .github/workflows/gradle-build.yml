@@ -17,6 +17,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v3
+        with:
+          # JReleaser generates a changelog from git history, which needs a full (non-shallow) clone
+          fetch-depth: 0
 
       - name: Setup Java
         uses: actions/setup-java@v3

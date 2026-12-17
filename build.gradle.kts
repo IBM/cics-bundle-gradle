@@ -129,6 +129,8 @@ jreleaser {
                     url.set("https://central.sonatype.com/api/v1/publisher")
                     stagingRepository("build/staging-deploy")
                     sign.set(false)
+                    // Don't wait for Central to report the deployment as PUBLISHED, which can take hours.
+                    skipPublicationCheck.set(true)
                 }
             }
         }
@@ -215,21 +217,30 @@ tasks.register("setReleaseVersion") {
     }
 }
 
+// Order of a release: build and test, stage locally, release to Maven Central and GitHub, then the Gradle Plugin Portal.
+// Maven Central comes before the Portal because it is the step most likely to fail, and neither can be undone, so a
+// failure there should leave nothing published.
+// These are ordering rules only (not dependsOn), so each task can still be run on its own to retry just that step,
+// e.g. `./gradlew publishPlugins` if only the Portal upload failed.
+tasks.named("publish") { mustRunAfter("build") }
+tasks.named("jreleaserFullRelease") { mustRunAfter("publish") }
+tasks.named("publishPlugins") { mustRunAfter("jreleaserFullRelease") }
+
 tasks.register("publishAll") {
     group = "publishing"
     description = "Publishes all artifacts to appropriate places depending on whether it's a snapshot or release build"
-    
+
+    // Never publish anything that hasn't passed the build and tests
+    dependsOn("build")
+
     // Publish to local staging directory, always (using maven-publish)
     dependsOn("publish")
 
-    // Publish to Maven Central, if a release (using org.jreleaser)
     if (isReleaseVersion) {
-        finalizedBy("jreleaserFullRelease")
-    }
-
-    // Publish to Gradle Plugin Portal, if a release (using com.gradle.plugin-publish)
-    if (isReleaseVersion) {
-        finalizedBy("publishPlugins")
+        // Publish to Maven Central and create the GitHub release, if a release (using org.jreleaser)
+        dependsOn("jreleaserFullRelease")
+        // Publish to Gradle Plugin Portal, if a release (using com.gradle.plugin-publish)
+        dependsOn("publishPlugins")
     }
 }
 
